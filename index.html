@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionCraft — Dual-Layer AWS Anomaly Detection Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">VC</div>
+        <div>
+          <h1>Team VisionCraft — AWS Dual-Layer Anomaly Detection</h1>
+          <p>Module 1 (LSTM Autoencoder + RF/IsolationForest) &bull; Module 2 (YOLOv8n Burnt PCB) &bull; Module 3 (Fusion &amp; Root-Cause)</p>
+        </div>
+      </div>
+      <div class="controls-row">
+        <span class="badge badge-info">Indian Climate Dataset 2024–2025</span>
+        <span class="status-pill"><span class="status-dot"></span>Dual-Layer Pipeline Ready</span>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="overview">Overview &amp; Fusion</button>
+      <button class="nav-tab" data-tab="telemetry">Module 1: Sensor Telemetry AI</button>
+      <button class="nav-tab" data-tab="vision">Module 2: Burnt PCB Vision AI</button>
+      <button class="nav-tab" data-tab="simulator">Live Dual-Layer Simulator</button>
+      <button class="nav-tab" data-tab="report">Report, Tests &amp; Team</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & FUSION -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Telemetry Records</div>
+          <div class="kpi-value text-cyan" id="kpi-records">7,310</div>
+          <div class="kpi-meta" id="kpi-daterange">2024-01-01 to 2025-12-31 &bull; 0 nulls</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">AWS Network Coverage</div>
+          <div class="kpi-value text-indigo">10 Cities</div>
+          <div class="kpi-meta">10 Indian States &bull; 13 Features</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Module 1 Flagged Sequences</div>
+          <div class="kpi-value text-amber" id="kpi-anomalies">—</div>
+          <div class="kpi-meta" id="kpi-anomaly-meta">LSTM 3&sigma; + RF / IsolationForest</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Module 2 YOLOv8n Recall</div>
+          <div class="kpi-value text-emerald">100.0%</div>
+          <div class="kpi-meta">66.2% mAP@50 &bull; 203.7 ms CPU latency</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">LSTM 3&sigma; Threshold</div>
+          <div class="kpi-value text-rose" id="kpi-threshold">—</div>
+          <div class="kpi-meta">10-step window &bull; 80/20 split</div>
+        </div>
+      </div>
+
+      <!-- Dual-Layer Architecture Flow -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Dual-Layer AI/ML &amp; Computer Vision Architecture</div>
+            <div class="card-subtitle">End-to-end pipeline from raw AWS weather telemetry &amp; station PCB imagery to root-cause diagnosis</div>
+          </div>
+          <span class="badge badge-info">0.5 &middot; norm(LSTM) + 0.5 &middot; RF_prob</span>
+        </div>
+        <div class="pipeline">
+          <div class="pipe-node">
+            <h4>1. Chronological Ingestion</h4>
+            <p>7,310 records sorted by Date; extracts Month, Day, DayOfWeek; LabelEncoder + MinMaxScaler [0, 1] after 80/20 split (no leakage).</p>
+          </div>
+          <div class="pipe-node">
+            <h4>2A. LSTM Autoencoder</h4>
+            <p>10-step windows &rarr; LSTM(64) &rarr; Dropout(0.2) &rarr; LSTM(32) &rarr; Dense(32) &rarr; RepeatVector(10) &rarr; Decoder. Flags MSE &gt; mean + 3&sigma;.</p>
+          </div>
+          <div class="pipe-node">
+            <h4>2B. RF + IsolationForest</h4>
+            <p>200-tree RandomForest (class_weight='balanced') trained on IsolationForest (200 trees, contamination='auto') pseudo-labels.</p>
+          </div>
+          <div class="pipe-node">
+            <h4>3. YOLOv8n Burnt PCB</h4>
+            <p>73 layers, 3.13M params, 8.6 GFLOPs trained 50 epochs on Roboflow Burnt PCB (conf=0.05) &rarr; FAULTY vs NOT FAULTY.</p>
+          </div>
+          <div class="pipe-node">
+            <h4>4. Module 3 Fusion</h4>
+            <p>Majority vote + weighted score combined with Vision AI maps directly to the 4-state Root-Cause Diagnostic Matrix.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Monthly Telemetry Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Monthly Telemetry &amp; Anomaly Trend (2024–2025)</div>
+              <div class="card-subtitle">Interactive chronological series across stations</div>
+            </div>
+            <div class="controls-row">
+              <select id="overview-city-filter"></select>
+              <select id="overview-metric-filter">
+                <option value="temp_avg">Temperature Avg (°C)</option>
+                <option value="humidity">Humidity (%)</option>
+                <option value="rainfall">Rainfall (mm)</option>
+                <option value="aqi">AQI</option>
+                <option value="pressure">Pressure (hPa)</option>
+                <option value="anomalies">Flagged Anomalies</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-box" id="monthly-chart-box">
+            <div class="chart-tooltip" id="monthly-tooltip"></div>
+          </div>
+        </div>
+
+        <!-- Root-Cause Diagnostic Matrix -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Module 3: Root-Cause Diagnostic Matrix (Table 6.1)</div>
+              <div class="card-subtitle">Click any quadrant to inspect operational protocol</div>
+            </div>
+          </div>
+          <div class="matrix-grid" id="diagnostic-matrix">
+            <div class="matrix-cell selected" data-diag="critical">
+              <span class="badge badge-anomalous">ANOMALOUS + FAULTY</span>
+              <h4 class="text-rose">Critical Hardware Failure</h4>
+              <p>Isolate station data; dispatch technician with spare PCB.</p>
+            </div>
+            <div class="matrix-cell" data-diag="drift">
+              <span class="badge badge-warning">ANOMALOUS + NOT FAULTY</span>
+              <h4 class="text-amber">Sensor Drift / Extreme Weather</h4>
+              <p>Cross-verify nearby stations; recalibrate sensor.</p>
+            </div>
+            <div class="matrix-cell" data-diag="early">
+              <span class="badge badge-info">NORMAL + FAULTY</span>
+              <h4 class="text-cyan">Early Physical Damage</h4>
+              <p>Schedule preventive maintenance before telemetry fails.</p>
+            </div>
+            <div class="matrix-cell" data-diag="healthy">
+              <span class="badge badge-normal">NORMAL + NOT FAULTY</span>
+              <h4 class="text-emerald">All Systems Healthy</h4>
+              <p>Stream clean data into IMD forecast models.</p>
+            </div>
+          </div>
+          <div id="matrix-detail" class="diagnosis-banner" style="background: var(--bg-surface);">
+            <strong class="text-rose">Selected Protocol — Critical Hardware Failure:</strong>
+            <span class="card-subtitle" style="display:block; margin-top:4px;">Both multivariate telemetry (LSTM + RF) and physical PCB vision (YOLOv8n) confirm failure. Immediately quarantine station feed from IMD forecasting and dispatch field engineer with replacement PCB.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MODULE 1 SENSOR TELEMETRY AI -->
+    <section id="tab-telemetry" class="tab-panel">
+      <div class="grid-2">
+        <!-- Feature Importance -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Random Forest Gini Feature Importance</div>
+              <div class="card-subtitle">200 estimators trained with Isolation Forest pseudo-labels</div>
+            </div>
+            <span class="badge badge-info">15 Encoded Features</span>
+          </div>
+          <div class="bar-list" id="feature-importance-bars"></div>
+        </div>
+
+        <!-- AQI & LSTM Architecture -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">LSTM Autoencoder &amp; AQI Distribution</div>
+              <div class="card-subtitle">Symmetric sequence reconstructor (TIME_STEPS = 10)</div>
+            </div>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <div class="pipe-node" style="margin-bottom: 10px;">
+              <h4>Encoder &rarr; Latent &rarr; Decoder</h4>
+              <p class="mono" style="font-size:0.75rem;">Input(10, 15) &rarr; LSTM(64, ReLU) &rarr; Dropout(0.2) &rarr; LSTM(32, ReLU) &rarr; Dense(32) &rarr; RepeatVector(10) &rarr; LSTM(32, ReLU) &rarr; Dropout(0.2) &rarr; LSTM(64, ReLU) &rarr; TimeDistributed(Dense)</p>
+            </div>
+            <p class="card-subtitle">Loss: <strong class="text-cyan">MSE</strong> &bull; Optimizer: <strong class="text-cyan">Adam</strong> &bull; EarlyStopping: <strong class="text-cyan">patience=10</strong> &bull; Threshold: <strong class="text-rose" id="lstm-thresh-inline">—</strong></p>
+          </div>
+          <div class="card-title" style="font-size:0.88rem; margin-bottom:10px;">Dataset AQI Category Breakdown</div>
+          <div class="bar-list" id="aqi-dist-bars"></div>
+        </div>
+      </div>
+
+      <!-- City Station Health Table -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Station-by-Station Telemetry Summary (10 Cities)</div>
+            <div class="card-subtitle">Aggregated meteorological averages and anomaly rates across 731 days per station</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>City</th>
+                <th>State</th>
+                <th>Records</th>
+                <th>Avg Temp (°C)</th>
+                <th>Humidity (%)</th>
+                <th>Rainfall (mm)</th>
+                <th>Wind (km/h)</th>
+                <th>Avg AQI</th>
+                <th>Pressure (hPa)</th>
+                <th>Flagged</th>
+                <th>Anomaly Rate</th>
+              </tr>
+            </thead>
+            <tbody id="city-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Top Anomalous Records -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Highest-Risk Telemetry Observations</div>
+            <div class="card-subtitle">Top 60 records ranked by Module 1 Weighted Fusion Score</div>
+          </div>
+          <div class="controls-row">
+            <select id="anom-city-filter"></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>City</th>
+                <th>Temp Avg</th>
+                <th>Humidity</th>
+                <th>Rainfall</th>
+                <th>Wind</th>
+                <th>AQI</th>
+                <th>Pressure</th>
+                <th>RF Prob</th>
+                <th>LSTM MSE</th>
+                <th>Fusion Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="anomalies-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODULE 2 BURNT PCB VISION AI -->
+    <section id="tab-vision" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Recall (best.pt)</div>
+          <div class="kpi-value text-emerald">100.0%</div>
+          <div class="kpi-meta">Zero missed burnt PCB defects</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">mAP@50</div>
+          <div class="kpi-value text-cyan">66.2%</div>
+          <div class="kpi-meta">50 epochs &bull; imgsz=640</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">mAP@50-95</div>
+          <div class="kpi-value text-indigo">40.6%</div>
+          <div class="kpi-meta">Roboflow Burnt PCB v1</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Box Precision</div>
+          <div class="kpi-value text-amber">32.6%</div>
+          <div class="kpi-meta">36 train / 2 val images</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- YOLOv8n Architecture & Latency -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">YOLOv8 Nano Architecture &amp; CPU Latency</div>
+              <div class="card-subtitle">Lightweight edge-ready detector (CVIPPROJECT.ipynb)</div>
+            </div>
+            <span class="badge badge-normal">207.0 ms Total / Frame</span>
+          </div>
+          <div class="bar-list" style="margin-bottom: 18px;">
+            <div class="bar-item">
+              <span>Recall (1.000)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:100%; background: var(--emerald);"></div></div>
+              <span class="mono">100.0%</span>
+            </div>
+            <div class="bar-item">
+              <span>mAP@50 (0.662)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:66.2%;"></div></div>
+              <span class="mono">66.2%</span>
+            </div>
+            <div class="bar-item">
+              <span>mAP@50-95 (0.406)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:40.6%; background: var(--indigo);"></div></div>
+              <span class="mono">40.6%</span>
+            </div>
+            <div class="bar-item">
+              <span>Box Precision (0.326)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:32.6%; background: var(--amber);"></div></div>
+              <span class="mono">32.6%</span>
+            </div>
+          </div>
+
+          <div class="card-title" style="font-size:0.86rem;">CPU Inference Latency Breakdown</div>
+          <div class="latency-bar">
+            <div style="width: 3%; background: var(--cyan);" title="Preprocess: 1.8 ms"></div>
+            <div style="width: 94%; background: var(--indigo);" title="Inference: 203.7 ms"></div>
+            <div style="width: 3%; background: var(--emerald);" title="Postprocess: 1.5 ms"></div>
+          </div>
+          <div class="controls-row" style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:16px;">
+            <span><strong class="text-cyan">1.8 ms</strong> Preprocess</span> &bull;
+            <span><strong class="text-indigo">203.7 ms</strong> Inference</span> &bull;
+            <span><strong class="text-emerald">1.5 ms</strong> Postprocess</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>Model</th><td class="mono">yolov8n.pt (nc=1: burnt PCB)</td></tr>
+                <tr><th>Complexity</th><td class="mono">73 layers &bull; 3,132,707 params &bull; 8.6 GFLOPs</td></tr>
+                <tr><th>Training</th><td class="mono">50 epochs (0.386 hrs CPU), batch=16, AdamW (lr=0.002)</td></tr>
+                <tr><th>Augmentations</th><td class="mono">Blur, MedianBlur, ToGray, CLAHE (p=0.01)</td></tr>
+                <tr><th>Threshold</th><td class="mono">conf=0.05 &rarr; FAULTY / BURNT DETECTED</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive PCB Vision Preview -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Interactive PCB Image Upload &amp; Anomaly Inspector</div>
+              <div class="card-subtitle">Upload a PCB image to detect burnt/charred regions, bounding boxes, and Module 3 impact</div>
+            </div>
+            <span class="badge badge-info">conf = 0.05</span>
+          </div>
+          <div class="controls-row" style="margin-bottom: 12px;">
+            <label class="btn" style="cursor:pointer;">
+              Upload PCB Image
+              <input type="file" id="pcb-upload" accept="image/*" style="display:none;" />
+            </label>
+            <button class="btn btn-ghost" id="btn-pcb-burnt">Sample: Burnt PCB (TC-04)</button>
+            <button class="btn btn-ghost" id="btn-pcb-healthy">Sample: Healthy PCB</button>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-secondary); cursor:pointer;">
+              <input type="checkbox" id="pcb-heatmap-toggle" />
+              Scorch Heatmap
+            </label>
+          </div>
+          <div class="pcb-stage" id="pcb-dropzone">
+            <canvas id="pcb-canvas" width="520" height="270"></canvas>
+          </div>
+          <div class="controls-row" style="margin-top: 12px; justify-content: space-between;">
+            <div class="controls-row">
+              <label for="pcb-conf-slider" style="font-size:0.8rem; color:var(--text-secondary);">Confidence Threshold:</label>
+              <input type="range" id="pcb-conf-slider" min="0.01" max="0.50" step="0.01" value="0.05" />
+              <span class="mono text-cyan" id="pcb-conf-val">0.05</span>
+            </div>
+            <div id="pcb-result-badge"><span class="badge badge-anomalous">FAULTY / BURNT DETECTED (19.0%)</span></div>
+          </div>
+
+          <!-- Detailed Detection Output -->
+          <div id="pcb-details-panel" class="diagnosis-banner" style="background: var(--bg-surface); margin-top: 14px;">
+            <div class="controls-row" style="justify-content: space-between; margin-bottom: 10px;">
+              <strong id="pcb-detail-title" class="text-rose">Detection Details — FAULTY / BURNT DETECTED</strong>
+              <span class="mono" style="font-size:0.76rem; color:var(--text-muted);" id="pcb-detail-meta">Regions: 1 &bull; Area: — &bull; Time: — ms</span>
+            </div>
+            <div class="table-wrap" style="max-height: 170px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Region</th>
+                    <th>Class</th>
+                    <th>Confidence</th>
+                    <th>Box (x, y, w, h)</th>
+                    <th>Area %</th>
+                  </tr>
+                </thead>
+                <tbody id="pcb-boxes-tbody"></tbody>
+              </table>
+            </div>
+            <p class="card-subtitle" style="margin-top: 8px; font-size: 0.74rem;">
+              Note: Browser mode runs client-side thermal/char anomaly analysis synced to Module 3 Fusion; full YOLOv8n <code>best.pt</code> runs in <code>CVIPPROJECT.ipynb</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIVE DUAL-LAYER SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Interactive Dual-Layer Prediction Dashboard (Sections 15–16 Replication)</div>
+            <div class="card-subtitle">Enter meteorological readings + PCB hardware status to compute live Module 1, Module 2, and Module 3 outputs</div>
+          </div>
+          <div class="controls-row">
+            <button class="btn btn-ghost" id="preset-normal">Preset: Normal Mumbai</button>
+            <button class="btn btn-ghost" id="preset-extreme">Preset: Extreme Monsoon</button>
+            <button class="btn btn-ghost" id="preset-drift">Preset: Sensor Spike / Drift</button>
+          </div>
+        </div>
+
+        <form id="sim-form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="sim-date">Date (Calendar)</label>
+              <input type="date" id="sim-date" value="2025-07-15" />
+            </div>
+            <div class="form-field">
+              <label for="sim-city">City</label>
+              <select id="sim-city"></select>
+            </div>
+            <div class="form-field">
+              <label for="sim-state">State (Auto-linked)</label>
+              <input type="text" id="sim-state" readonly />
+            </div>
+            <div class="form-field">
+              <label for="sim-aqi-cat">AQI Category</label>
+              <select id="sim-aqi-cat"></select>
+            </div>
+            <div class="form-field">
+              <label for="sim-tmax">Temp Max (°C)</label>
+              <input type="number" step="0.1" id="sim-tmax" value="32.5" />
+            </div>
+            <div class="form-field">
+              <label for="sim-tmin">Temp Min (°C)</label>
+              <input type="number" step="0.1" id="sim-tmin" value="25.0" />
+            </div>
+            <div class="form-field">
+              <label for="sim-tavg">Temp Avg (°C)</label>
+              <input type="number" step="0.1" id="sim-tavg" value="28.8" />
+            </div>
+            <div class="form-field">
+              <label for="sim-hum">Humidity (%)</label>
+              <input type="number" step="0.1" id="sim-hum" value="78.0" />
+            </div>
+            <div class="form-field">
+              <label for="sim-rain">Rainfall (mm)</label>
+              <input type="number" step="0.1" id="sim-rain" value="12.4" />
+            </div>
+            <div class="form-field">
+              <label for="sim-wind">Wind Speed (km/h)</label>
+              <input type="number" step="0.1" id="sim-wind" value="14.2" />
+            </div>
+            <div class="form-field">
+              <label for="sim-aqi">AQI</label>
+              <input type="number" step="1" id="sim-aqi" value="110" />
+            </div>
+            <div class="form-field">
+              <label for="sim-press">Pressure (hPa)</label>
+              <input type="number" step="0.1" id="sim-press" value="1008.5" />
+            </div>
+            <div class="form-field">
+              <label for="sim-cloud">Cloud Cover (%)</label>
+              <input type="number" step="0.1" id="sim-cloud" value="65.0" />
+            </div>
+            <div class="form-field">
+              <label for="sim-vision">Module 2: PCB Vision</label>
+              <select id="sim-vision">
+                <option value="NOT FAULTY">NOT FAULTY (Healthy PCB)</option>
+                <option value="FAULTY">FAULTY / BURNT DETECTED (19.0%)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 16px;">
+            <button type="submit" class="btn">Run Dual-Layer Inference</button>
+          </div>
+        </form>
+
+        <!-- Live Result Output -->
+        <div class="kpi-grid" style="margin-top: 20px; margin-bottom: 0;">
+          <div class="card" style="background: var(--bg-surface);">
+            <div class="kpi-label">Module 1A: LSTM Error</div>
+            <div class="kpi-value text-cyan" id="sim-out-lstm">—</div>
+            <div class="kpi-meta" id="sim-out-lstm-flag">vs 3&sigma; threshold</div>
+          </div>
+          <div class="card" style="background: var(--bg-surface);">
+            <div class="kpi-label">Module 1B: RF Anomaly Prob</div>
+            <div class="kpi-value text-indigo" id="sim-out-rf">—</div>
+            <div class="kpi-meta">Weighted multivariate score</div>
+          </div>
+          <div class="card" style="background: var(--bg-surface);">
+            <div class="kpi-label">Fusion Score</div>
+            <div class="kpi-value text-amber" id="sim-out-fusion">—</div>
+            <div class="kpi-meta" id="sim-out-m1-status">Module 1 Status</div>
+          </div>
+          <div class="card" style="background: var(--bg-surface);">
+            <div class="kpi-label">Module 2: Vision Status</div>
+            <div class="kpi-value" style="font-size:1.15rem; padding-top:6px;" id="sim-out-m2">—</div>
+            <div class="kpi-meta">YOLOv8n (conf=0.05)</div>
+          </div>
+        </div>
+
+        <div id="sim-diagnosis-box" class="diagnosis-banner" style="background: var(--bg-surface);"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REPORT, TESTS & TEAM -->
+    <section id="tab-report" class="tab-panel">
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Verification &amp; Test Case Matrix (Chapter 7)</div>
+            <div class="card-subtitle">Observed validation outcomes across Notebooks and Dataset</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Test ID</th>
+                <th>Module / Component</th>
+                <th>Test Scenario</th>
+                <th>Observed Outcome</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">TC-01</td>
+                <td>Data Loader &amp; EDA</td>
+                <td>Upload <code>Indian_Climate_Dataset_2024_2025.csv</code></td>
+                <td>Loaded 7,310 rows &times; 13 cols; 0 nulls; Date sorted chronologically.</td>
+                <td><span class="badge badge-normal">PASS</span></td>
+              </tr>
+              <tr>
+                <td class="mono">TC-02</td>
+                <td>Date &amp; Categorical UI</td>
+                <td>Inspect Section 15 manual entry widgets</td>
+                <td>Date renders as DatePicker; City &amp; State render as string Dropdowns.</td>
+                <td><span class="badge badge-normal">PASS</span></td>
+              </tr>
+              <tr>
+                <td class="mono">TC-03</td>
+                <td>LSTM + RF Prediction</td>
+                <td>Submit manual weather entry via Predict button</td>
+                <td>Encodes inputs, scales via MinMaxScaler, prints LSTM, RF &amp; Combined status.</td>
+                <td><span class="badge badge-normal">PASS</span></td>
+              </tr>
+              <tr>
+                <td class="mono">TC-04</td>
+                <td>YOLOv8n Defect Check</td>
+                <td>Upload PCB test image (<code>images (1).jpeg</code>)</td>
+                <td>Detected burnt region &rarr; 'FAULTY / BURNT DETECTED (19.0% confidence)'.</td>
+                <td><span class="badge badge-normal">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Observed Limitations &amp; Future Scope</div>
+          </div>
+          <ul style="padding-left: 18px; color: var(--text-secondary); font-size:0.86rem; display:flex; flex-direction:column; gap:10px;">
+            <li><strong class="text-amber">Small PCB Dataset:</strong> 36 train / 2 val images explains moderate box precision (32.6%) despite 100% recall. Future: expand multi-fault dataset (burn, dust, icing).</li>
+            <li><strong class="text-amber">Unlabelled Telemetry:</strong> Indian Climate Dataset lacks explicit anomaly ground truth; RF uses Isolation Forest pseudo-labels rather than fake accuracy claims.</li>
+            <li><strong class="text-cyan">Edge Deployment Roadmap:</strong> Deploy exported artifacts (<code>lstm_autoencoder.keras</code>, <code>rf_model.pkl</code>, <code>scaler.pkl</code>, <code>best.pt</code>) onto Raspberry Pi 4/5 or Jetson Nano streaming over MQTT/FTP.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Team VisionCraft — Manav Rachna University</div>
+              <div class="card-subtitle">B.Tech CSE (AI &amp; ML) &bull; School of Engineering, Faridabad &bull; Aug–Dec 2026</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Member</th><th>Roll Number</th><th>Role</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Aditya</td><td class="mono">2K24CSUN01264</td><td>Team Member</td></tr>
+                <tr><td>Hemant</td><td class="mono">2K24CSUN01285</td><td>Team Member</td></tr>
+                <tr><td>Jaydeep</td><td class="mono">2K24CSUN01287</td><td>Team Member</td></tr>
+                <tr><td>Maanit</td><td class="mono">2K24CSUN01293</td><td>Team Member</td></tr>
+                <tr><td>Pushkar</td><td class="mono">2K24CSUN01299</td><td>Team Member</td></tr>
+                <tr><td><strong>Mr. Ashish Rai</strong></td><td class="mono">Faculty</td><td>Project Supervisor</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
