@@ -33,7 +33,7 @@ This notebook implements a **production-quality anomaly detection system** combi
 """
 
 # Install required libraries
-!pip install tensorflow scikit-learn pandas numpy matplotlib seaborn openpyxl ipywidgets
+pip install tensorflow scikit-learn pandas numpy matplotlib seaborn openpyxl ipywidgets
 
 # Core imports
 import numpy as np
@@ -1178,7 +1178,7 @@ print('''
 > **Tip:** Run all cells top-to-bottom in Google Colab for a smooth experience.
 """
 
-!pip install -q ultralytics roboflow
+
 
 import os
 import glob
