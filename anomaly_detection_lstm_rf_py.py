@@ -32,8 +32,7 @@ This notebook implements a **production-quality anomaly detection system** combi
 ## Section 2 — Library Installation and Imports
 """
 
-# Install required libraries
-pip install tensorflow scikit-learn pandas numpy matplotlib seaborn openpyxl ipywidgets
+
 
 # Core imports
 import numpy as np
